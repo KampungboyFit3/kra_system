@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KRA System</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     LOGIN PAGE
+════════════════════════════════════════════ -->
+<div id="loginPage" class="page active">
+  <div class="grid-bg"></div>
+
+  <div class="login-card">
+
+    <div class="login-header">
+      <div class="login-logo">
+        <div class="login-logo-icon">📊</div>
+        <span class="login-logo-name">KRA System</span>
+      </div>
+      <h1>Staff Portal</h1>
+      <p>Key Results Area Management</p>
+    </div>
+
+    <div class="login-body">
+
+      <!-- ── Step 1: Staff ID ── -->
+      <div id="stepStaffId">
+        <div class="step-pill"><span class="step-dot"></span> Step 1 of 2</div>
+        <h2>Enter your Staff ID</h2>
+        <div class="field">
+          <label>Staff ID</label>
+          <input type="text" id="inputStaffId"
+                 placeholder="e.g. QLK000000"
+                 autocomplete="off" spellcheck="false">
+        </div>
+        <button class="btn-primary" id="btnNext" onclick="handleStaffIdSubmit()">Continue →</button>
+        <div id="alertStep1" class="alert"></div>
+      </div>
+
+      <!-- ── Step 2: IC Number ── -->
+      <div id="stepIC" style="display:none">
+        <div class="step-pill"><span class="step-dot"></span> Step 2 of 2</div>
+        <h2>Verify your identity</h2>
+
+        <!-- Greeting card -->
+        <div class="greeting-box" id="greetingBox">
+          <div class="greeting-avatar" id="greetingAvatar">?</div>
+          <div>
+            <div class="greeting-name" id="greetingName">—</div>
+            <div class="greeting-sub">Please enter your IC number to continue</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>IC Number</label>
+          <input type="text" id="inputIC"
+                 class="mono-input"
+                 placeholder="e.g. 880101-14-5577"
+                 autocomplete="off" spellcheck="false">
+          <div class="field-hint">Enter your 12-digit IC number with hyphens '-'</div>
+        </div>
+
+        <button class="btn-primary" id="btnLogin" onclick="handleICVerification()">Login</button>
+        <button class="btn-ghost" onclick="handleBackToStaffId()">← Back</button>
+        <div id="alertStep2" class="alert"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     MAIN PAGE
+════════════════════════════════════════════ -->
+<div id="mainPage" class="page">
+
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon">📊</div>
+      <span class="brand-name">KRA System</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-admin" id="btnAdminPanel" style="display:none;" onclick="navigateToAdminPanel()">⚙️ Admin</button>
+      <button class="btn-manager" id="btnManagerPanel" style="display:none;" onclick="navigateToManagerPage()">👤 My Staff</button>
+      <div class="user-chip">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div>
+          <div class="user-name" id="userName">—</div>
+          <div class="user-id"   id="userId">—</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <span class="page-title">My KRA Records</span>
+        <span class="count-pill" id="countPill">loading…</span>
+      </div>
+      <button class="btn-add" onclick="openKRAAddModal()">+ Add New KRA</button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>KRA Description</th>
+              <th>KPI For Meet</th>
+              <th>KPI For Exceed</th>
+              <th>Weightage</th>
+              <th>Apr 26</th><th>May 26</th><th>Jun 26</th>
+              <th>Jul 26</th><th>Aug 26</th><th>Sep 26</th>
+              <th>Oct 26</th><th>Nov 26</th><th>Dec 26</th>
+              <th>Jan 27</th><th>Feb 27</th><th>Mar 27</th>
+              <th>Self Rating</th>
+              <th>Status</th>
+              <th>Manager Rating</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+<tbody id="tableBody">
+              <tr><td colspan="21">
+              <div class="table-state">
+                <div class="table-state-icon">⏳</div>
+                <p>Loading your KRA records…</p>
+              </div>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     KRA MODAL
+════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="kraModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Add New KRA</h3>
+      <button class="modal-close-btn" onclick="closeKRAModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="modalKraId">
+      <div class="mfield">
+        <label style="display: none;">Sequence (#)</label>
+        <input type="hidden" id="modalNumber" placeholder="e.g. 1">
+      </div>
+      <div class="mfield">
+        <label>KRA Description</label>
+        <textarea id="modalKra" rows="3" placeholder="Describe the Key Results Area…"></textarea>
+      </div>
+      <div class="mfield">
+        <label>KPI For Meet</label>
+        <textarea id="modalKpiMeet" rows="2" placeholder="Target to meet expectations…"></textarea>
+      </div>
+      <div class="mfield">
+        <label>KPI For Exceed</label>
+        <textarea id="modalKpiExceed" rows="2" placeholder="Target to exceed expectations…"></textarea>
+      </div>
+      <div class="mfield">
+        <label>Weightage</label>
+        <input type="text" id="modalWeightage" placeholder="e.g. 20%">
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" onclick="closeKRAModal()">Cancel</button>
+        <button class="btn-modal-save" id="btnSaveKRA" onclick="saveKRA()">Save KRA</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+
+<!-- ════════════════════════════════════════════
+     ADMIN PANEL PAGE
+════════════════════════════════════════════ -->
+<div id="adminPage" class="page">
+
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon">📊</div>
+      <span class="brand-name">KRA System - Admin Panel</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-back" onclick="navigateToMainPage()">← Back to My KRA</button>
+      <button class="btn-logout" onclick="handleLogout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <span class="page-title">Staff Management</span>
+        <span class="count-pill" id="adminCountPill">0 staff</span>
+      </div>
+      <button class="btn-add" onclick="openStaffImportModal()">📥 Import Staff Data</button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table id="staffTable">
+          <thead>
+            <tr>
+              <th>Staff ID</th>
+              <th>Name</th>
+              <th>IC Number</th>
+              <th>Department</th>
+              <th>Position</th>
+              <th>Email</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="staffTableBody">
+            <tr><td colspan="7">
+              <div class="table-state">
+                <div class="table-state-icon">📂</div>
+                <p>No staff records found. Import staff data to begin.</p>
+              </div>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     STAFF IMPORT MODAL
+════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="staffImportModal">
+  <div class="modal modal-large">
+    <div class="modal-head">
+      <h3>Import Staff Data</h3>
+      <button class="modal-close-btn" onclick="closeStaffImportModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="importStep1" class="import-step active">
+        <h4>Step 1: Upload CSV File</h4>
+        <p class="import-hint">Upload a CSV file with the following columns:<br>
+           <code>staff_id, name, ic_number, department, position, email</code></p>
+        
+        <div class="file-input-wrapper">
+          <input type="file" id="csvFileInput" accept=".csv" class="file-input">
+          <button class="btn-file-select" onclick="document.getElementById('csvFileInput').click()">
+            📁 Select CSV File
+          </button>
+          <span id="selectedFileName">No file selected</span>
+        </div>
+
+        <div class="import-preview">
+          <h5>Preview</h5>
+          <div class="table-scroll" id="previewContainer" style="display:none;">
+            <table id="previewTable">
+              <thead id="previewHead"></thead>
+              <tbody id="previewBody"></tbody>
+            </table>
+          </div>
+          <div id="previewEmpty" class="table-state">
+            <p>File preview will appear here</p>
+          </div>
+        </div>
+
+        <div id="importAlert" class="alert"></div>
+      </div>
+
+      <div id="importStep2" class="import-step" style="display:none;">
+        <h4>Step 2: Review & Confirm</h4>
+        <p id="importSummary"></p>
+        <div class="table-scroll" id="confirmTableContainer">
+          <table id="confirmTable">
+            <thead id="confirmHead"></thead>
+            <tbody id="confirmBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-modal-cancel" id="btnImportCancel" onclick="closeStaffImportModal()">Cancel</button>
+        <button class="btn-modal-save" id="btnImportNext" onclick="proceedImportStep()">Next →</button>
+        <button class="btn-modal-save" id="btnImportConfirm" style="display:none;" onclick="confirmStaffImport()">Import</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+
+<!-- ════════════════════════════════════════════
+     JAVASCRIPT - External Modules
+════════════════════════════════════════════ -->
+<!-- Configuration -->
+<script src="js/config.js"></script>
+
+<!-- Utility functions and helpers -->
+<script src="js/utils.js"></script>
+
+<!-- API service layer (Flask backend) -->
+<script src="js/api-service.js"></script>
+
+<!-- Admin panel logic -->
+<script src="js/admin.js"></script>
+
+<!-- Main application logic -->
+<script src="js/app.js"></script>
+
+<!-- APPROVAL MODAL -->
+<div class="modal-backdrop" id="approvalModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Review KRA</h3></div>
+    <div class="modal-body">
+      <div class="mfield"><label>Staff</label><div id="approvalStaffName">-</div></div>
+      <div class="mfield"><label>KRA</label><div id="approvalKraDisplay">-</div></div>
+      <div class="mfield"><label>Self Rating</label><div id="approvalSelfRating">-</div></div>
+      <div class="mfield"><label>Manager Rating (1-10)</label><input type="number" id="inputManagerRating" min="1" max="10"></div>
+      <div class="mfield"><label>Comments</label><textarea id="inputManagerComments" rows="3"></textarea></div>
+      <input type="hidden" id="hiddenKraId">
+      <div class="modal-footer">
+        <button onclick="closeApprovalModal()">Cancel</button>
+        <button onclick="rejectKRA()">Reject</button>
+        <button onclick="approveKRA()">Approve</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MANAGER PENDING PAGE -->
+<div id="managerPage" class="page">
+  <header class="topbar">
+    <div class="topbar-brand"><span>KRA - Pending Reviews</span></div>
+    <div class="topbar-right"><button onclick="navigateToMainPage()">Back</button></div>
+  </header>
+  <div class="content">
+    <div class="page-header"><h3>Pending Reviews</h3><span id="pendingCountPill">0</span></div>
+    <table><thead><tr><th>Staff</th><th>KRA</th><th>Rating</th><th>Actions</th></tr></thead>
+    <tbody id="pendingTableBody"></tbody></table>
+  </div>
+</div>
+
+<!-- MANAGER ASSIGNMENTS PAGE -->
+<div id="managerAssignPage" class="page">
+  <header class="topbar">
+    <div class="topbar-brand"><span>KRA - Assignments</span></div>
+    <div class="topbar-right"><button onclick="navigateToMainPage()">Back</button></div>
+  </header>
+  <div class="content">
+    <h3>Manager Assignments</h3><span id="assignCountPill">0</span>
+    <button onclick="openManagerAssignModal()">+ Assign</button>
+    <table><thead><tr><th>Staff</th><th>Manager</th><th>Actions</th></tr></thead>
+    <tbody id="assignTableBody"></tbody></table>
+  </div>
+</div>
+
+<!-- MANAGER ASSIGN MODAL -->
+<div class="modal-backdrop" id="managerAssignModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Assign Manager</h3></div>
+    <div class="modal-body">
+      <select id="selectStaffMember"><option>Select staff...</option></select>
+      <select id="selectManager"><option>Select manager...</option></select>
+      <button onclick="saveManagerAssignment()">Save</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
